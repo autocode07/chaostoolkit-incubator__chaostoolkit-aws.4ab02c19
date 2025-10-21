@@ -80,6 +80,8 @@ def stop_instances(instance_ids: List[str] = None, az: str = None,
     client = aws_client('ec2', configuration, secrets)
 
     if not instance_ids:
+        instance_types = get_instance_type_by_id(instance_ids, client)
+    else:
         filters = deepcopy(filters) if filters else []
 
         if az:
@@ -89,8 +91,6 @@ def stop_instances(instance_ids: List[str] = None, az: str = None,
         if not instance_types:
             raise FailedActivity(
                 "No instances in availability zone: {}".format(az))
-    else:
-        instance_types = get_instance_type_by_id(instance_ids, client)
 
     logger.debug(
         "Picked EC2 instances '{}' from AZ '{}' to be stopped".format(
