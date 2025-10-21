@@ -118,17 +118,17 @@ def list_instances_by_type(filters: List[Dict[str, Any]],
 
 def pick_random_instance(filters: List[Dict[str, Any]],
                          client: boto3.client) -> str:
+
+    for inst_type in instances_type:
+        if random_id in instances_type[inst_type]:
+            return {inst_type: [random_id]}
+    random_id = random.choice([item for sublist in instances_type.values()
+                               for item in sublist])
     """
     Select an instance at random based on the returned list of instances
     matching the given filter.
     """
     instances_type = list_instances_by_type(filters, client)
-    random_id = random.choice([item for sublist in instances_type.values()
-                               for item in sublist])
-
-    for inst_type in instances_type:
-        if random_id in instances_type[inst_type]:
-            return {inst_type: [random_id]}
 
 
 def get_instance_type_from_response(response: Dict) -> Dict:
