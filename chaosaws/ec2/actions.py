@@ -116,19 +116,28 @@ def list_instances_by_type(filters: List[Dict[str, Any]],
     return get_instance_type_from_response(res)
 
 
-def pick_random_instance(filters: List[Dict[str, Any]],
-                         client: boto3.client) -> str:
+def pick_random_instance(filters: List[Dict[str, Any]], client: boto3.client
+    ) ->str:
     """
     Select an instance at random based on the returned list of instances
     matching the given filter.
     """
-    instances_type = list_instances_by_type(filters, client)
-    random_id = random.choice([item for sublist in instances_type.values()
-                               for item in sublist])
-
-    for inst_type in instances_type:
-        if random_id in instances_type[inst_type]:
-            return {inst_type: [random_id]}
+    logger.debug("EC2 instances query: {}".format(str(filters)))
+    res = client.describe_instances(Filters=filters)
+    logger.debug("Instances matching the filter query: {}".format(str(res)))
+    
+    instance_ids = []
+    
+    # Extract all instance IDs from the response
+    for reservation in res['Reservations']:
+        for inst in reservation['Instances']:
+            instance_ids.append(inst['InstanceId'])
+    
+    if not instance_ids:
+        return None
+    
+    # Pick a random instance ID
+    return random.choice(instance_ids)
 
 
 def get_instance_type_from_response(response: Dict) -> Dict:
