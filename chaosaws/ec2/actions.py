@@ -146,10 +146,6 @@ def get_instance_type_from_response(response: Dict) -> Dict:
             # https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html
             lifecycle = inst.get('InstanceLifecycle', 'normal')
 
-            if lifecycle not in instances_type.keys():
-                # adding empty list (value) for new instance type (key)
-                instances_type[lifecycle] = []
-
             instances_type[lifecycle].append(
                 inst['InstanceId'])
 
